@@ -46,6 +46,7 @@ type Argument struct {
 // Parser handles parsing of template files
 type Parser struct {
 	arguments map[string]Argument
+	order     []string // argument names in order of first appearance
 }
 
 // NewTemplateParser creates a new instance of TemplateParser
@@ -114,6 +115,9 @@ func (p *Parser) ParseTemplate(content string) (map[string]Argument, error) {
 			}
 		}
 
+		if _, exists := p.arguments[varName]; !exists {
+			p.order = append(p.order, varName)
+		}
 		p.arguments[varName] = argument
 	}
 
@@ -139,10 +143,10 @@ func ParseTemplate(content string) ([]Argument, error) {
 		return nil, err
 	}
 	
-	// Convert map to slice
+	// Convert map to slice, preserving template order
 	var arguments []Argument
-	for _, arg := range args {
-		arguments = append(arguments, arg)
+	for _, name := range parser.order {
+		arguments = append(arguments, args[name])
 	}
 	return arguments, nil
 }
